@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#09090b">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Central">
+  <title>Central de Canais — Painel Executivo</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="./tokens.css">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <div class="brand" id="brandReset" title="Voltar para Todos os Canais">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8 5.14v14l11-7-11-7z"/>
+            </svg>
+          </span>
+          <span class="brand-title">Central de Canais</span>
+        </div>
+        <div class="sync-badge" id="syncStatusBadge">
+          <span class="sync-dot" id="syncDot"></span>
+          <span id="syncStatusText">Carregando dados...</span>
+        </div>
+        <button type="button" class="btn btn-ghost tnum" id="btnIntegrityAudit" title="Abrir prova matemática de conciliação 1:1 com o YouTube Studio">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
+          <span id="integrityBadgeText">Auditoria 1:1</span>
+        </button>
+      </div>
+
+      <div class="topbar-controls">
+        <!-- Seletor Global de Canal / Grupo -->
+        <div class="ctrl-select-wrap">
+          <select id="channelSelect" class="ctrl-select" aria-label="Selecionar canal ou grupo">
+            <option value="group:active">Todos os canais ativos</option>
+          </select>
+          <span class="ctrl-select-chevron" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </span>
+        </div>
+
+        <!-- Seletor de Moeda (US$ padrão | R$ | €) -->
+        <div class="seg-group" role="group" aria-label="Moeda de exibição">
+          <button type="button" class="seg-btn active" data-currency="USD">US$</button>
+          <button type="button" class="seg-btn" data-currency="BRL">R$</button>
+          <button type="button" class="seg-btn" data-currency="EUR">€</button>
+        </div>
+
+        <!-- Botões de Sincronização -->
+        <button type="button" class="btn" id="btnQuickSync" title="Atualiza views, inscritos e comentários via API pública (~3s)">
+          <svg id="iconQuickSync" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+          <span>API Rápida</span>
+        </button>
+
+        <button type="button" class="btn btn-primary" id="btnStudioSync" title="Sincroniza Receita, RPM, CTR, Horas e Fila real no YouTube Studio via AdsPower">
+          <svg id="iconStudioSync" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path></svg>
+          <span id="lblStudioSync">Sincronizar Studio</span>
+        </button>
+
+        <button type="button" class="btn" id="btnInstallPwa" style="display:none;" title="Adicionar aplicativo à Tela de Início (iPhone / Desktop)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          <span>Instalar</span>
+        </button>
+
+        <button type="button" class="btn btn-ghost" id="btnLockVault" style="display:none;" title="Bloquear sessão criptografada neste aparelho" aria-label="Bloquear sessão">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN PAGE CONTENT -->
+  <main class="page-shell">
+
+    <!-- PAGE HEADER & DATE RANGE SELECTOR -->
+    <section class="page-header">
+      <div class="page-title-block">
+        <div class="title-row">
+          <button type="button" class="btn btn-ghost" id="btnBackAll" style="display:none;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+            <span>Todos os canais</span>
+          </button>
+          <h1 class="page-title" id="pageTitle">Painel</h1>
+          <span id="singleChannelBadges" style="display:none;gap:6px;align-items:center;"></span>
+        </div>
+        <div class="page-subtitle" id="pageSubtitle">
+          <span>Sincronizando catálogo...</span>
+        </div>
+      </div>
+
+      <div class="period-controls">
+        <div class="seg-group" id="periodButtons" role="group" aria-label="Período de análise">
+          <button type="button" class="seg-btn" data-preset="7d">7 dias</button>
+          <button type="button" class="seg-btn active" data-preset="28d">28 dias</button>
+          <button type="button" class="seg-btn" data-preset="90d">90 dias</button>
+          <button type="button" class="seg-btn" data-preset="365d">12 meses</button>
+          <button type="button" class="seg-btn" data-preset="lifetime">Tudo</button>
+          <button type="button" class="seg-btn" data-preset="custom" id="btnToggleCustom">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            <span>+ Personalizar</span>
+          </button>
+        </div>
+
+        <div class="custom-date-bar" id="customDateBar">
+          <span style="font-size:0.75rem;color:var(--text-secondary);">De</span>
+          <input type="date" id="customStart" class="date-input" aria-label="Data inicial">
+          <span style="font-size:0.75rem;color:var(--text-secondary);">até</span>
+          <input type="date" id="customEnd" class="date-input" aria-label="Data final">
+          <button type="button" class="btn btn-primary" id="btnApplyCustom" style="height:30px;padding:0 12px;font-size:0.75rem;">Aplicar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 CORE KPI CARDS (Reference visual structure optimized for PC Widescreen) -->
+    <section class="kpi-grid" aria-label="Indicadores principais">
+      <!-- 1. Receita Estimada -->
+      <article class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Receita estimada</span>
+          <span class="kpi-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+          </span>
+        </div>
+        <div class="kpi-value tnum" id="kpiRevenue">—</div>
+        <div class="kpi-foot">
+          <span class="delta neutral tnum" id="kpiRevenueDelta">sem comparação</span>
+          <span class="kpi-sub tnum" id="kpiRevenueSub">—</span>
+        </div>
+      </article>
+
+      <!-- 2. RPM -->
+      <article class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">RPM (por mil views)</span>
+          <span class="kpi-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+          </span>
+        </div>
+        <div class="kpi-value tnum" id="kpiRpm">—</div>
+        <div class="kpi-foot">
+          <span class="delta neutral tnum" id="kpiRpmDelta">sem comparação</span>
+          <span class="kpi-sub tnum" id="kpiRpmSub">receita líquida / 1k views</span>
+        </div>
+      </article>
+
+      <!-- 3. Visualizações -->
+      <article class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Visualizações</span>
+          <span class="kpi-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+          </span>
+        </div>
+        <div class="kpi-value tnum" id="kpiViews">—</div>
+        <div class="kpi-foot">
+          <span class="delta neutral tnum" id="kpiViewsDelta">sem comparação</span>
+          <span class="kpi-sub tnum" id="kpiViewsSub">—</span>
+        </div>
+      </article>
+
+      <!-- 4. CTR médio da thumbnail -->
+      <article class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">CTR médio da thumbnail</span>
+          <span class="kpi-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"></path><path d="M13 13l6 6"></path></svg>
+          </span>
+        </div>
+        <div class="kpi-value tnum" id="kpiCtr">—</div>
+        <div class="kpi-foot">
+          <span class="delta neutral tnum" id="kpiCtrDelta">sem comparação</span>
+          <span class="kpi-sub tnum" id="kpiCtrSub">— impressões</span>
+        </div>
+      </article>
+
+      <!-- 5. Horas assistidas -->
+      <article class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Horas assistidas</span>
+          <span class="kpi-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          </span>
+        </div>
+        <div class="kpi-value tnum" id="kpiHours">—</div>
+        <div class="kpi-foot">
+          <span class="delta neutral tnum" id="kpiHoursDelta">sem comparação</span>
+          <span class="kpi-sub tnum" id="kpiHoursSub">—</span>
+        </div>
+      </article>
+
+      <!-- 6. Inscritos líquidos -->
+      <article class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Inscritos líquidos</span>
+          <span class="kpi-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+          </span>
+        </div>
+        <div class="kpi-value tnum" id="kpiSubs">—</div>
+        <div class="kpi-foot">
+          <span class="delta neutral tnum" id="kpiSubsDelta"></span>
+          <span class="kpi-sub tnum" id="kpiSubsSub" style="max-width:100%;">—</span>
+        </div>
+      </article>
+    </section>
+
+    <!-- LEVEL 2: SINGLE CHANNEL HEALTH & YPP PROGRESS STRIP -->
+    <section class="channel-health-strip" id="channelHealthStrip" aria-label="Saúde e metas do canal selecionado">
+      <div class="health-item">
+        <div class="health-head">
+          <span>Meta YPP · Inscritos</span>
+          <strong class="tnum" id="chYppSubsTxt">0 / 1.000</strong>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="chYppSubsBar" style="width:0%"></div></div>
+      </div>
+      <div class="health-item">
+        <div class="health-head">
+          <span>Meta YPP · Horas (365d)</span>
+          <strong class="tnum" id="chYppHoursTxt">0 / 4.000 h</strong>
+        </div>
+        <div class="progress-track"><div class="progress-fill sky" id="chYppHoursBar" style="width:0%"></div></div>
+      </div>
+      <div class="health-item">
+        <div class="health-head">
+          <span>Frente de Gaveta (Studio)</span>
+          <strong class="tnum" id="chShelfTxt">—</strong>
+        </div>
+        <div class="progress-track"><div class="progress-fill amber" id="chShelfBar" style="width:0%"></div></div>
+      </div>
+      <div class="health-item">
+        <div class="health-head">
+          <span>Mediana &amp; Isolamento OPSEC</span>
+          <strong class="tnum" id="chMedianTxt">—</strong>
+        </div>
+        <div style="font-size:0.75rem;color:var(--text-muted);" id="chProfileTxt">—</div>
+      </div>
+    </section>
+
+    <!-- DAILY CHART + CONTENT QUALITY CONTROL RADAR -->
+    <section class="analytics-split">
+      <!-- Gráfico Diário -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <h2 class="panel-title">Evolução diária no período</h2>
+            <span class="panel-desc" id="chartSubtitle">Série histórica diária consolidada</span>
+          </div>
+          <div class="seg-group" id="chartMetricSwitch" role="group" aria-label="Métrica do gráfico">
+            <button type="button" class="seg-btn active" data-metric="views">Views</button>
+            <button type="button" class="seg-btn" data-metric="revenue">Receita</button>
+            <button type="button" class="seg-btn" data-metric="watch_hours">Horas</button>
+            <button type="button" class="seg-btn" data-metric="ctr_pct">CTR %</button>
+            <button type="button" class="seg-btn" data-metric="net_subscribers">Inscritos</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="chart-box">
+            <canvas id="dailyChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Radar de Controle de Qualidade do Conteúdo -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <h2 class="panel-title">Controle de qualidade &amp; ação</h2>
+            <span class="panel-desc">Embalagem × Retenção × QA Técnico × Gaveta</span>
+          </div>
+          <span class="badge badge-neutral tnum" id="qaScoreHeaderBadge">QA —</span>
+        </div>
+        <div class="panel-body" style="display:flex;flex-direction:column;">
+          <div class="quality-metrics-grid">
+            <div class="q-stat" data-qfilter="CAMPEAO" title="Filtrar vídeos campeões (>= 1.5x mediana)">
+              <div class="q-stat-label">Taxa de Campeões</div>
+              <div class="q-stat-val tnum" id="qHitRate" style="color:var(--state-positive);">—</div>
+            </div>
+            <div class="q-stat" data-qfilter="TROCAR_THUMB" title="Filtrar vídeos com retenção alta e CTR travado">
+              <div class="q-stat-label">Joias (Trocar Capa)</div>
+              <div class="q-stat-val tnum" id="qSwapThumb" style="color:var(--state-gem);">0</div>
+            </div>
+            <div class="q-stat" data-qfilter="QUEDA_ROTEIRO" title="Filtrar vídeos com bom clique mas queda no roteiro">
+              <div class="q-stat-label">Queda no Roteiro</div>
+              <div class="q-stat-val tnum" id="qScriptDrop" style="color:var(--state-warning);">0</div>
+            </div>
+            <div class="q-stat" id="qLowShelfCard" title="Canais ativos com menos de 3 dias agendados no Studio">
+              <div class="q-stat-label">Gaveta Curta (&lt;3d)</div>
+              <div class="q-stat-val tnum" id="qLowShelf">0</div>
+            </div>
+          </div>
+
+          <div style="font-size:0.75rem;font-weight:600;color:var(--text-secondary);margin-bottom:8px;">
+            Prioridades detectadas nos canais
+          </div>
+          <div class="q-feed" id="qualityAlertsFeed">
+            <div class="empty-state" style="padding:16px;">Analisando alertas...</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEVEL 1 -> LEVEL 2: COMPARATIVE TABLE OF ALL CHANNELS -->
+    <section class="panel" id="channelsMatrixSection">
+      <div class="panel-header">
+        <div class="panel-title-group">
+          <h2 class="panel-title">Desempenho geral por canal</h2>
+          <span class="panel-desc">Clique nas colunas para ordenar ou em qualquer canal para abrir a visão individual</span>
+        </div>
+        <div class="ch-matrix-controls">
+          <div class="ctrl-select-wrap">
+            <select id="channelSchedFilter" class="sort-select ch-ctrl-sel" aria-label="Filtrar canais por agendamento">
+              <option value="ALL">Filtrar: Todos os canais</option>
+              <option value="NO_SCHED">Sem post agendado (0)</option>
+              <option value="URGENT_2D">Gaveta curta (&le; 2 dias)</option>
+              <option value="SAFE_3D">Gaveta em dia (&ge; 3 dias)</option>
+              <option value="YPP_ONLY">Somente YPP Ativo</option>
+            </select>
+            <span class="ctrl-select-chevron" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </span>
+          </div>
+          <div class="ctrl-select-wrap">
+            <select id="channelSortSelect" class="sort-select ch-ctrl-sel" aria-label="Ordenar canais">
+              <option value="default_desc">Ordenar: Receita &amp; Views</option>
+              <option value="sched_asc">Último agendado (Urgentes 1º)</option>
+              <option value="sched_desc">Último agendado (Mais distante 1º)</option>
+              <option value="views_desc">Mais Views no período</option>
+              <option value="ctr_desc">Maior CTR %</option>
+              <option value="hours_desc">Mais Horas assistidas</option>
+              <option value="subs_desc">Mais Inscritos</option>
+            </select>
+            <span class="ctrl-select-chevron" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </span>
+          </div>
+          <span class="badge badge-neutral tnum" id="channelsCountBadge">0 canais</span>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table" id="channelsTable">
+          <thead>
+            <tr>
+              <th class="th-sortable" data-ch-sort="name">Canal <span class="sort-arrow"></span></th>
+              <th>Status</th>
+              <th class="num th-sortable" data-ch-sort="views">Views <span class="sort-arrow"></span></th>
+              <th class="num th-sortable" data-ch-sort="impr">Impr. <span class="sort-arrow"></span></th>
+              <th class="num th-sortable" data-ch-sort="ctr">CTR <span class="sort-arrow"></span></th>
+              <th class="num th-sortable" data-ch-sort="hours">Horas <span class="sort-arrow"></span></th>
+              <th class="num th-sortable" data-ch-sort="rev">Receita <span class="sort-arrow"></span></th>
+              <th class="num th-sortable" data-ch-sort="rpm">RPM <span class="sort-arrow"></span></th>
+              <th class="num th-sortable" data-ch-sort="subs">Inscritos <span class="sort-arrow"></span></th>
+              <th class="num th-sortable" data-ch-sort="shelf">Gaveta <span class="sort-arrow"></span></th>
+              <th class="num th-sortable" data-ch-sort="sched">Últ. Agendado <span class="sort-arrow"></span></th>
+            </tr>
+          </thead>
+          <tbody id="channelsTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- LEVEL 3 -> LEVEL 4: ALL VIDEOS SUMMARY & FILTERABLE CATALOG -->
+    <section class="panel" id="videosSection">
+      <div class="panel-header">
+        <div class="panel-title-group">
+          <h2 class="panel-title" id="videosSectionTitle">Métricas gerais e catálogo de vídeos</h2>
+          <span class="panel-desc">Clique em qualquer vídeo para abrir o Raio-X individual, comparar Thumbs A/B/C, roteiro e comentários</span>
+        </div>
+        <span class="badge badge-neutral tnum" id="videosShowingBadge">0 vídeos</span>
+      </div>
+
+      <!-- Resumo Geral de Todos os Vídeos do Escopo -->
+      <div class="videos-summary-strip">
+        <div class="vsum-cell">
+          <span class="vsum-label">Estoque de Vídeos</span>
+          <span class="vsum-val tnum" id="vsumInventory">—</span>
+        </div>
+        <div class="vsum-cell">
+          <span class="vsum-label">Mediana por Vídeo</span>
+          <span class="vsum-val tnum" id="vsumMedianViews">—</span>
+        </div>
+        <div class="vsum-cell">
+          <span class="vsum-label">Média por Vídeo</span>
+          <span class="vsum-val tnum" id="vsumAvgViews">—</span>
+        </div>
+        <div class="vsum-cell">
+          <span class="vsum-label">CTR Mediano</span>
+          <span class="vsum-val tnum" id="vsumMedianCtr">—</span>
+        </div>
+        <div class="vsum-cell">
+          <span class="vsum-label">Retenção Média</span>
+          <span class="vsum-val tnum" id="vsumAvgRet">—</span>
+        </div>
+        <div class="vsum-cell">
+          <span class="vsum-label">Aprovação (Like / View)</span>
+          <span class="vsum-val tnum" id="vsumLikeRate">—</span>
+        </div>
+      </div>
+
+      <!-- Filtros de Qualidade, Busca e Ordenação -->
+      <div class="table-toolbar">
+        <div class="filter-pills" id="videoFilterPills">
+          <button type="button" class="filter-pill active" data-vfilter="ALL">Todos</button>
+          <button type="button" class="filter-pill" data-vfilter="PUBLICADO">Publicados</button>
+          <button type="button" class="filter-pill" data-vfilter="CAMPEAO">Campeões (&ge;1.5x)</button>
+          <button type="button" class="filter-pill" data-vfilter="TROCAR_THUMB">Trocar Capa</button>
+          <button type="button" class="filter-pill" data-vfilter="QUEDA_ROTEIRO">Queda Roteiro</button>
+          <button type="button" class="filter-pill" data-vfilter="FLOP">Flops</button>
+          <button type="button" class="filter-pill" data-vfilter="MATURANDO">Maturando (&lt;48h)</button>
+          <button type="button" class="filter-pill" data-vfilter="PIPELINE">Agendados &amp; Produção</button>
+        </div>
+
+        <div class="search-sort-group">
+          <input type="search" id="videoSearchInput" class="search-input" placeholder="Buscar título, canal ou EP...">
+          <select id="videoSortSelect" class="sort-select" aria-label="Ordenar vídeos">
+            <option value="views_desc">Mais visualizações</option>
+            <option value="period_views_desc">Mais views no período</option>
+            <option value="recent_desc">Mais recentes</option>
+            <option value="outlier_desc">Maior Outlier (x mediana)</option>
+            <option value="ctr_desc">Maior CTR %</option>
+            <option value="ctr_asc">Menor CTR % (oportunidades)</option>
+            <option value="ret_desc">Maior Retenção %</option>
+            <option value="revenue_desc">Maior Receita</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table class="data-table" id="videosTable">
+          <thead>
+            <tr>
+              <th>Vídeo</th>
+              <th>Diagnóstico de Qualidade</th>
+              <th class="num">Views Totais</th>
+              <th class="num">Velocidade</th>
+              <th class="num">Outlier</th>
+              <th class="num">Impressões</th>
+              <th class="num">CTR</th>
+              <th class="num">Retenção (AVD)</th>
+              <th class="num">Receita / RPM</th>
+              <th class="num">QA / Like %</th>
+            </tr>
+          </thead>
+          <tbody id="videosTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- LEVEL 4: INDIVIDUAL VIDEO X-RAY SLIDE-OVER DRAWER -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="video-drawer" id="videoDrawer" aria-hidden="true" aria-label="Detalhes individuais do vídeo">
+    <div class="drawer-header">
+      <div style="display:flex;flex-direction:column;gap:4px;min-width:0;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;" id="drawerBadges"></div>
+        <h3 style="font-size:1.0625rem;font-weight:600;line-height:1.35;color:var(--text-primary);" id="drawerTitle">—</h3>
+        <span style="font-size:0.75rem;color:var(--text-muted);" id="drawerMeta">—</span>
+      </div>
+      <button type="button" class="btn btn-ghost" id="btnCloseDrawer" aria-label="Fechar detalhes">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <!-- ENCRYPTED CLOUD VAULT LOGIN GATE (AES-256-GCM) -->
+  <section class="vault-auth-screen" id="vaultAuthScreen" aria-label="Acesso protegido ao painel">
+    <div class="vault-card">
+      <div class="vault-brand-head">
+        <span class="vault-brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+        </span>
+        <div>
+          <h2 class="vault-title">Central de Canais</h2>
+          <p class="vault-subtitle">Acesso executivo criptografado (AES-256-GCM)</p>
+        </div>
+      </div>
+
+      <form class="vault-form" id="vaultLoginForm" autocomplete="on">
+        <div class="vault-field">
+          <label class="vault-label" for="vaultUser">Usuário</label>
+          <div class="vault-input-wrap">
+            <input type="text" id="vaultUser" name="username" class="vault-input" autocomplete="username" placeholder="Seu usuário" required>
+          </div>
+        </div>
+
+        <div class="vault-field">
+          <label class="vault-label" for="vaultPass">Senha do Cofre</label>
+          <div class="vault-input-wrap">
+            <input type="password" id="vaultPass" name="password" class="vault-input" autocomplete="current-password" placeholder="Digite sua senha" required>
+            <button type="button" class="vault-eye-btn" id="btnToggleVaultPass" aria-label="Mostrar ou ocultar senha">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+            </button>
+          </div>
+        </div>
+
+        <label class="vault-remember">
+          <input type="checkbox" id="vaultRemember" checked>
+          <span>Manter desbloqueado neste aparelho (90 dias)</span>
+        </label>
+
+        <div class="vault-error" id="vaultErrorBox" role="alert"></div>
+
+        <button type="submit" class="vault-submit-btn" id="btnVaultSubmit">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path></svg>
+          <span id="lblVaultSubmit">Desbloquear Painel</span>
+        </button>
+      </form>
+
+      <div class="vault-foot">
+        <span id="vaultSyncStamp">Sincronização 24/7 ativa</span>
+        <button type="button" class="btn btn-ghost" id="btnVaultInstallGuide" style="height:28px;padding:0 8px;font-size:0.75rem;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          <span>Tela de Início</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PWA HOME SCREEN INSTALL GUIDE MODAL -->
+  <div class="pwa-modal-backdrop" id="pwaInstallBackdrop" aria-hidden="true">
+    <div class="pwa-modal" role="dialog" aria-labelledby="pwaModalTitle">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+        <h3 id="pwaModalTitle" style="font-size:1.0625rem;font-weight:700;color:var(--text-primary);">Adicionar à Tela de Início</h3>
+        <button type="button" class="btn btn-ghost" id="btnClosePwaModal" aria-label="Fechar guia">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="pwa-step-list" id="pwaStepsContainer"></div>
+      <button type="button" class="btn btn-primary" id="btnOkPwaModal" style="width:100%;justify-content:center;height:38px;">Entendi</button>
+    </div>
+  </div>
+
+  <script src="./vault-engine.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
