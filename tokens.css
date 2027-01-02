@@ -1,0 +1,129 @@
+/* ==========================================================================
+   CENTRAL DE CANAIS — THREE-LAYER DESIGN TOKENS
+   Layer 1: Primitives -> Layer 2: Semantics -> Layer 3: Component Tokens
+   Crafted under Impeccable (Operate Mode) + UI/UX Pro Max Dark Precision
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* --- LAYER 1: PRIMITIVE TOKENS --- */
+  --p-obsidian-950: #09090b;
+  --p-obsidian-900: #0e0e11;
+  --p-obsidian-850: #131317;
+  --p-obsidian-800: #18181d;
+  --p-obsidian-750: #1f1f26;
+  --p-obsidian-700: #272730;
+  --p-obsidian-600: #343440;
+  --p-obsidian-500: #525263;
+
+  --p-zinc-50: #fafafa;
+  --p-zinc-100: #f4f4f6;
+  --p-zinc-200: #e4e4e9;
+  --p-zinc-300: #d4d4de;
+  --p-zinc-400: #b4b4c2;
+  --p-zinc-500: #9494a6;
+
+  --p-yt-red-400: #f87171;
+  --p-yt-red-500: #ef4444;
+  --p-yt-red-600: #dc2626;
+  --p-yt-red-soft: rgba(239, 68, 68, 0.14);
+
+  --p-emerald-400: #34d399;
+  --p-emerald-500: #22c55e;
+  --p-emerald-soft: rgba(34, 197, 94, 0.13);
+
+  --p-amber-400: #fbbf24;
+  --p-amber-500: #f59e0b;
+  --p-amber-soft: rgba(245, 158, 11, 0.14);
+
+  --p-sky-400: #38bdf8;
+  --p-sky-500: #0ea5e9;
+  --p-sky-soft: rgba(56, 189, 248, 0.13);
+
+  --p-violet-400: #a78bfa;
+  --p-violet-soft: rgba(167, 139, 250, 0.14);
+
+  /* Typography Primitives (Swiss Telemetry Precision — IBM Plex Sans & Mono) */
+  --p-font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --p-font-mono: 'IBM Plex Mono', Consolas, monospace;
+
+  /* Spacing Scale (8pt / 4pt sub-grid — Dense Dashboard Dial 8/10) */
+  --space-1: 0.25rem;   /* 4px */
+  --space-2: 0.5rem;    /* 8px */
+  --space-3: 0.75rem;   /* 12px */
+  --space-4: 1rem;      /* 16px */
+  --space-5: 1.25rem;   /* 20px */
+  --space-6: 1.5rem;    /* 24px */
+  --space-8: 2rem;      /* 32px */
+  --space-10: 2.5rem;   /* 40px */
+
+  /* Radii */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 9999px;
+
+  /* Shadows (Offset + Soft Blur — Zero Neon Halos) */
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.32);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.44);
+  --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.62);
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 150ms;
+  --dur-base: 210ms;
+
+  /* --- LAYER 2: SEMANTIC TOKENS --- */
+  --bg-canvas: var(--p-obsidian-950);
+  --bg-topbar: rgba(14, 14, 17, 0.92);
+  --bg-surface: var(--p-obsidian-850);
+  --bg-surface-elevated: var(--p-obsidian-800);
+  --bg-surface-hover: var(--p-obsidian-750);
+  --bg-control: var(--p-obsidian-900);
+  --bg-control-active: var(--p-obsidian-700);
+
+  --border-subtle: var(--p-obsidian-750);
+  --border-default: var(--p-obsidian-700);
+  --border-strong: var(--p-obsidian-600);
+  --border-focus: var(--p-zinc-300);
+
+  --text-primary: var(--p-zinc-50);
+  --text-secondary: var(--p-zinc-400);
+  --text-muted: var(--p-zinc-500);
+
+  --state-positive: var(--p-emerald-400);
+  --state-positive-bg: var(--p-emerald-soft);
+  --state-negative: var(--p-yt-red-400);
+  --state-negative-bg: var(--p-yt-red-soft);
+  --state-warning: var(--p-amber-400);
+  --state-warning-bg: var(--p-amber-soft);
+  --state-info: var(--p-sky-400);
+  --state-info-bg: var(--p-sky-soft);
+  --state-gem: var(--p-violet-400);
+  --state-gem-bg: var(--p-violet-soft);
+  --brand-yt: var(--p-yt-red-600);
+
+  /* --- LAYER 3: COMPONENT TOKENS --- */
+  --topbar-height: 64px;
+  --container-max: 1520px;
+
+  --kpi-card-bg: var(--bg-surface);
+  --kpi-card-border: var(--border-subtle);
+  --kpi-card-hover-border: var(--border-strong);
+  --kpi-card-padding: var(--space-5);
+  --kpi-card-radius: var(--radius-lg);
+
+  --seg-bg: var(--bg-control);
+  --seg-border: var(--border-subtle);
+  --seg-pill-active-bg: var(--bg-control-active);
+  --seg-pill-active-text: var(--text-primary);
+
+  --table-header-bg: var(--p-obsidian-900);
+  --table-row-hover: rgba(255, 255, 255, 0.028);
+  --table-border: var(--border-subtle);
+
+  --drawer-bg: var(--p-obsidian-900);
+  --drawer-width: 680px;
+}
